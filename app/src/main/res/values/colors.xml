@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="colorPrimary">#3F51B5</color>
-  <color name="colorPrimaryDark">#303F9F</color>
-  <color name="colorAccent">#FF4081</color>
-  <color name="white">#FFFFFF</color>
+    <!-- Studio Ink modern design palette -->
+    <color name="colorPrimary">#1E293B</color>
+    <color name="colorPrimaryDark">#0F172A</color>
+    <color name="colorAccent">#2563EB</color>
+
+    <color name="studio_bg">#F6F7FA</color>
+    <color name="studio_surface">#FFFFFF</color>
+    <color name="studio_surface_subtle">#F1F5F9</color>
+    <color name="studio_border">#E2E8F0</color>
+    <color name="studio_ink">#1E293B</color>
+    <color name="studio_ink_deep">#0F172A</color>
+    <color name="studio_text_secondary">#64748B</color>
+    <color name="studio_text_muted">#94A3B8</color>
+    <color name="studio_accent">#2563EB</color>
+    <color name="studio_accent_dark">#1D4ED8</color>
+    <color name="studio_accent_soft">#EFF6FF</color>
+    <color name="studio_accent_border">#BFDBFE</color>
+    <color name="studio_danger">#DC2626</color>
+    <color name="studio_danger_soft">#FEF2F2</color>
+
+    <color name="white">#FFFFFF</color>
 </resources>

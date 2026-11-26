@@ -28,4 +28,8 @@ proguard.cfg
 build
 app/build
 *.jks
+*.p12
+*.keystore
+*.dpapi
+.kotlin
 app/release

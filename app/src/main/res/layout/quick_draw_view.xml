@@ -1,119 +1,338 @@
-<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/quick_draw_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:orientation="vertical">
 
+    <!-- Studio Ink Top Toolbar -->
     <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/toolbar_height"
-        android:background="@color/colorPrimary"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_canvas_toolbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="@dimen/small_spacing">
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp">
 
-        <android.support.v7.widget.AppCompatImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/cancel"
-            android:layout_width="@dimen/toolbar_icon_radius"
-            android:layout_height="@dimen/toolbar_icon_radius"
-            app:srcCompat="@drawable/ic_close" />
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/close_canvas"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_close"
+            app:tint="@color/white" />
 
-        <android.support.v7.widget.AppCompatImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/maximize"
-            android:layout_width="@dimen/toolbar_icon_radius"
-            android:layout_height="@dimen/toolbar_icon_radius"
-            app:srcCompat="@drawable/ic_maximize" />
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/resize_canvas"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_maximize"
+            app:tint="@color/white" />
 
-        <android.support.v7.widget.AppCompatImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/minimize"
-            android:layout_width="@dimen/toolbar_icon_radius"
-            android:layout_height="@dimen/toolbar_icon_radius"
-            app:srcCompat="@drawable/ic_minimize" />
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/minimize_canvas"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_minimize"
+            app:tint="@color/white" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:orientation="horizontal">
+        <TextView
+            android:id="@+id/page_indicator"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_marginLeft="2dp"
+            android:layout_marginRight="2dp"
+            android:layout_weight="1.2"
+            android:background="@drawable/bg_toolbar_pill"
+            android:gravity="center"
+            android:text="1/1"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/undo"
-                android:layout_width="@dimen/toolbar_icon_radius"
-                android:layout_height="@dimen/toolbar_icon_radius"
-                android:layout_marginLeft="@dimen/small_spacing"
-                android:layout_marginStart="@dimen/small_spacing"
-                app:srcCompat="@drawable/ic_undo" />
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/transparent_toggle"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/transparent_overlay_mode"
+            android:padding="7dp"
+            app:srcCompat="@drawable/ic_eye_overlay"
+            app:tint="@color/white" />
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/redo"
-                android:layout_width="@dimen/toolbar_icon_radius"
-                android:layout_height="@dimen/toolbar_icon_radius"
-                android:layout_marginLeft="@dimen/small_spacing"
-                android:layout_marginStart="@dimen/small_spacing"
-                android:rotationY="180"
-                app:srcCompat="@drawable/ic_undo" />
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/undo"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/undo"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_undo"
+            app:tint="@color/white" />
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/save"
-                android:layout_width="@dimen/toolbar_icon_radius"
-                android:layout_height="@dimen/toolbar_icon_radius"
-                android:layout_marginLeft="@dimen/large_spacing"
-                android:layout_marginStart="@dimen/large_spacing"
-                app:srcCompat="@drawable/ic_save" />
-        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/redo"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/redo"
+            android:padding="8dp"
+            android:rotationY="180"
+            app:srcCompat="@drawable/ic_undo"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/clear_canvas"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/clear_canvas"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_clear_canvas"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/share"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/share"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_share"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/save"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginLeft="2dp"
+            android:background="@drawable/bg_toolbar_accent_circle"
+            android:contentDescription="@string/save"
+            android:padding="7dp"
+            app:srcCompat="@drawable/ic_save"
+            app:tint="@color/white" />
     </LinearLayout>
 
-    <com.byox.drawview.views.DrawView
-        android:id="@+id/draw_view"
+    <FrameLayout
+        android:id="@+id/canvas_frame"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="@dimen/toolbar_height"
-        android:theme="@style/AppTheme"
-        app:dv_draw_alpha="255">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent">
 
-        <com.michaldrabik.tapbarmenulib.TapBarMenu
-            android:id="@+id/tapBarMenu"
+        <com.byox.drawview.views.DrawView
+            android:id="@+id/draw_view"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="match_parent"
+            android:theme="@style/AppTheme"
+            app:dv_draw_alpha="255"
+            app:dv_draw_enable_zoom="true" />
+
+        <TextView
+            android:id="@+id/mode_hint_banner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_floating_chip"
+            android:paddingLeft="14dp"
+            android:paddingTop="6dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="6dp"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/zoom_reset_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="10dp"
+            android:background="@drawable/bg_floating_chip"
+            android:paddingLeft="12dp"
+            android:paddingTop="5dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="5dp"
+            android:text="1.0x"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/crop_action_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="@dimen/activity_vertical_margin">
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_dark_pill_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingTop="6dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/color_pick"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/crop_cancel"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:srcCompat="@drawable/ic_color"
-                app:tint="@color/white" />
+                android:background="@drawable/bg_toolbar_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingLeft="14dp"
+                android:paddingTop="7dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="7dp"
+                android:text="@android:string/cancel"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/eraser"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/crop_apply"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:srcCompat="@drawable/ic_erase"
-                app:tint="@color/white" />
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/bg_btn_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingLeft="16dp"
+                android:paddingTop="7dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="7dp"
+                android:text="@string/apply_crop"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-            <android.support.v4.widget.Space
-                android:layout_width="56dp"
-                android:layout_height="match_parent" />
+        <ScrollView
+            android:id="@+id/tool_panel_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_bottom_sheet_panel"
+            android:visibility="gone">
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/add_text"
-                android:layout_width="0dp"
+            <FrameLayout
+                android:id="@+id/tool_panel_container"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:srcCompat="@drawable/ic_text"
-                app:tint="@color/white" />
+                android:paddingLeft="16dp"
+                android:paddingTop="10dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="14dp" />
+        </ScrollView>
+    </FrameLayout>
 
-            <android.support.v7.widget.AppCompatImageView
-                android:id="@+id/gallery"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:srcCompat="@drawable/ic_gallery"
-                app:tint="@color/white" />
-        </com.michaldrabik.tapbarmenulib.TapBarMenu>
-    </com.byox.drawview.views.DrawView>
-</android.support.constraint.ConstraintLayout>
+    <!-- Studio Ink Unified Bottom TapBarMenu -->
+    <com.michaldrabik.tapbarmenulib.TapBarMenu
+        android:id="@+id/tapBarMenu"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="0dp"
+        android:contentDescription="@string/tools"
+        app:tbm_backgroundColor="@color/studio_ink">
 
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/color_pick"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/color"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_color"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/shapes_pick"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/brushes_and_shapes"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_shapes"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/eraser"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/eraser"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_erase"
+            app:tint="@color/white" />
+
+        <android.widget.Space
+            android:layout_width="56dp"
+            android:layout_height="match_parent" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/add_text"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/text"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_text"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/canvas_settings"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/canvas_options"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_canvas_settings"
+            app:tint="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/gallery"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="4dp"
+            android:layout_marginRight="4dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/gallery"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_gallery"
+            app:tint="@color/white" />
+    </com.michaldrabik.tapbarmenulib.TapBarMenu>
+
+</LinearLayout>

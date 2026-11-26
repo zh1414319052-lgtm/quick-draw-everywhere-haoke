@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "sourceSkill": "apk-remote-popup",
+  "editionType": "haoke_optimized",
+  "deliveryStage": "formal",
+  "gate": "RELEASE CANDIDATE (local formal package; website sync deferred per user request; physical-device install pending USB confirmation)",
+  "formalReleaseAuthorized": true,
+  "software": {
+    "nameZh": "随处速画",
+    "nameEn": "Quick Draw Everywhere",
+    "platform": "android",
+    "websiteSoftwareId": "64345406b33e1ee5",
+    "websiteDetailUrl": "https://www.haoke.org/software/64345406b33e1ee5?platform=android"
+  },
+  "upstream": {
+    "repository": "https://github.com/rosenpin/quick-draw-everywhere",
+    "baseCommit": "3d0639a616d34cdad30ee1efc05e9b4b11742ba7",
+    "baseVersion": "1.9",
+    "license": "MIT additional grant for Tomer-owned code; historical GPL-3.0 retained; DrawView Apache-2.0; TapBarMenu; Noto Sans SC SIL OFL 1.1"
+  },
+  "identity": {
+    "upstreamApplicationId": "com.tomer.draw",
+    "formalApplicationId": "com.tomer.draw.haoke",
+    "qaApplicationId": "com.tomer.draw.haoke.qa",
+    "versionName": "1.9-haoke.1",
+    "versionCode": 120,
+    "signatureType": "Dedicated RSA-3072 PKCS12 release signing identity",
+    "signingIdentityPath": "%LOCALAPPDATA%\\Haoke\\AndroidSigning\\quick-draw-everywhere-release\\signing-identity.json",
+    "signingAlias": "quick-draw-everywhere-haoke-release",
+    "certificateSha256": "ae86e5dd04069bca3d44635271f0f2102056c073b989e67cdee5909d2fcd052a"
+  },
+  "build": {
+    "gradle": "9.7.1",
+    "androidGradlePlugin": "9.4.1",
+    "jdkUsed": "21",
+    "minSdk": 16,
+    "targetSdk": 35,
+    "compileSdk": 37,
+    "minifyEnabled": true,
+    "shrinkResources": true,
+    "entry": "gradlew.bat :app:testDebugUnitTest :app:assembleRelease :app:lintRelease"
+  },
+  "artifact": {
+    "path": "../../随处速画_1.9-haoke.1_正式版.apk",
+    "bytes": 2048626,
+    "sha256": "12C22A336FA6A517563AFBEA53D7EB8F29B630170E0F061826DE821FAD5C6915"
+  },
+  "github": {
+    "repository": "https://github.com/zh1414319052-lgtm/quick-draw-everywhere-haoke",
+    "defaultBranch": "haoke",
+    "tag": "v1.9-haoke.1"
+  },
+  "network": {
+    "internetPermission": false,
+    "remotePopupEnabled": false,
+    "telemetryEnabled": false,
+    "heartbeatEnabled": false,
+    "clientUpdateNotification": "Deferred per user instruction (website not modified in this round; app kept offline)"
+  },
+  "website": {
+    "modified": false,
+    "bindingModified": false,
+    "notificationPublished": false,
+    "sourceLinkUpdated": false,
+    "reason": "User explicitly requested not to update website information until cloud-drive upload is completed"
+  },
+  "font": {
+    "family": "Noto Sans SC",
+    "license": "SIL OFL 1.1",
+    "commercialUseAllowed": true
+  },
+  "deliveryNote": "../../交付说明.md"
+}

@@ -11,8 +11,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.support.v4.app.ActivityCompat
-import android.support.v4.view.animation.FastOutSlowInInterpolator
+import androidx.core.app.ActivityCompat
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import android.view.View
 import android.view.ViewAnimationUtils
 import android.widget.Toast
@@ -32,7 +32,7 @@ fun Context.hasPermissions(vararg permissions: String): Boolean {
 }
 
 fun View.circularRevealHide(cx: Int = width / 2, cy: Int = height / 2, radius: Float = -1f, action: Runnable? = null) {
-	if (context.isAndroidNewerThan(Build.VERSION_CODES.LOLLIPOP)) {
+	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 		val finalRadius =
 				if (radius == -1f)
 					Math.hypot(cx.toDouble(), cy.toDouble()).toFloat()
@@ -52,17 +52,17 @@ fun View.circularRevealHide(cx: Int = width / 2, cy: Int = height / 2, radius: F
 		val fadeOut = ObjectAnimator.ofFloat(this, "alpha", 1f, .1f)
 		fadeOut.duration = 300
 		fadeOut.addListener(object : Animator.AnimatorListener {
-			override fun onAnimationRepeat(animation: Animator?) {
+			override fun onAnimationRepeat(animation: Animator) {
 			}
 			
-			override fun onAnimationEnd(animation: Animator?) {
+			override fun onAnimationEnd(animation: Animator) {
 				action?.run()
 			}
 			
-			override fun onAnimationCancel(animation: Animator?) {
+			override fun onAnimationCancel(animation: Animator) {
 			}
 			
-			override fun onAnimationStart(animation: Animator?) {
+			override fun onAnimationStart(animation: Animator) {
 			}
 			
 		})
@@ -72,7 +72,7 @@ fun View.circularRevealHide(cx: Int = width / 2, cy: Int = height / 2, radius: F
 
 fun View.circularRevealShow(cx: Int = width / 2, cy: Int = height / 2, radius: Float = -1f) {
 	post {
-		if (context.isAndroidNewerThan(Build.VERSION_CODES.LOLLIPOP)) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 			val finalRadius =
 					if (radius == -1f)
 						Math.hypot(cx.toDouble(), cy.toDouble()).toFloat()
@@ -97,9 +97,9 @@ fun Activity.askDrawOverPermission() {
 	val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
 			Uri.parse("package:" + packageName))
 	intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-	if (doesIntentExist(intent)) {
+	try {
 		startActivity(intent)
-	} else {
+	} catch (_: android.content.ActivityNotFoundException) {
 		Toast.makeText(this, R.string.error_1_open_draw_over, Toast.LENGTH_LONG).show()
 	}
 }
@@ -111,7 +111,7 @@ fun Context.doesIntentExist(intent: Intent): Boolean {
 }
 
 fun Context.canDrawOverlaysCompat(): Boolean {
-	if (isAndroidNewerThan(Build.VERSION_CODES.M))
+	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
 		return Settings.canDrawOverlays(this)
 	return true
 }

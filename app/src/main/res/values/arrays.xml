@@ -1,7 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string-array name="image_options">
-        <item>Edit</item>
-        <item>Delete</item>
-    </string-array>
-</resources>
+<resources><string-array name="image_options"><item>@string/edit</item><item>@string/delete</item></string-array><string-array name="pen_colors"><item>Black</item><item>Gray</item><item>Red</item><item>Orange</item><item>Green</item><item>Blue</item><item>Purple</item><item>White</item></string-array></resources>

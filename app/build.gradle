@@ -1,48 +1,82 @@
-apply plugin: 'com.android.application'
-
-apply plugin: 'kotlin-android'
-
-apply plugin: 'kotlin-android-extensions'
+plugins { id 'com.android.application' }
 
 android {
-    compileSdkVersion 26
-    buildToolsVersion "26.0.1"
+    namespace 'com.tomer.draw'
+    buildFeatures { buildConfig true }
+    compileSdk 37
     defaultConfig {
-        applicationId "com.tomer.draw"
-        minSdkVersion 16
-        targetSdkVersion 26
-        versionCode 100
-        versionName "1.9"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
-        android.defaultConfig.vectorDrawables.useSupportLibrary = true
+        applicationId 'com.tomer.draw.haoke'
+        minSdk 16
+        targetSdk 35
+        versionCode 120
+        versionName '1.9-haoke.1'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        vectorDrawables.useSupportLibrary = true
+    }
+    signingConfigs {
+        formal {
+            if (System.getenv('QDE_KEYSTORE')) {
+                storeFile file(System.getenv('QDE_KEYSTORE'))
+                storePassword System.getenv('QDE_STORE_PASS')
+                keyAlias System.getenv('QDE_KEY_ALIAS')
+                keyPassword System.getenv('QDE_KEY_PASS')
+            }
+        }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
+        }
         release {
+            if (System.getenv('QDE_KEYSTORE')) {
+                signingConfig signingConfigs.formal
+            }
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/launcherNames').get().asFile
+}
+
+// Android resolves launcher labels before the process starts. Supply an English
+// fallback for each non-Chinese primary language, so [ja, zh] cannot select zh.
+def generateLauncherNames = tasks.register('generateLauncherNames') {
+    def destination = layout.buildDirectory.dir('generated/launcherNames')
+    inputs.files('src/main/res/values/strings.xml', 'src/main/res/values/arrays.xml')
+    outputs.dir(destination)
+    doLast {
+        def englishStrings = file('src/main/res/values/strings.xml').getText('UTF-8')
+        def englishArrays = file('src/main/res/values/arrays.xml').getText('UTF-8')
+            .replaceAll(/(?s)^.*?<resources>/, '').replace('</resources>', '')
+        def englishResources = englishStrings.replace('</resources>', englishArrays + '</resources>')
+        def languages = Locale.availableLocales.collect { it.language }.findAll {
+            it && it != 'zh' && it != 'en' && it != 'und' && it ==~ /[a-z]{2,3}/
+        }.toSet()
+        languages.each { language ->
+            def folder = new File(destination.get().asFile, "values-b+${language}")
+            folder.mkdirs()
+            new File(folder, 'launcher.xml').setText(englishResources, 'UTF-8')
         }
     }
 }
+tasks.named('preBuild').configure { dependsOn generateLauncherNames }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jre7:$kotlin_version"
-    implementation 'com.android.support:appcompat-v7:26.0.2'
-    implementation 'com.android.support:design:26.0.2'
-    implementation 'com.facebook.rebound:rebound:0.3.8'
-    implementation 'com.android.support.constraint:constraint-layout:1.0.2'
-    implementation('com.mikepenz:fastadapter:2.6.2@aar') {
-        transitive = true
-    }
-    implementation 'com.mikepenz:fastadapter-commons:2.6.3@aar'
-    implementation 'com.squareup.picasso:picasso:2.5.2'
-    implementation 'com.afollestad.material-dialogs:core:0.9.4.5'
-    implementation 'com.github.rosenpin:TapBarMenu:1.250'
-    //When compiling for production, it would be recommended to uncomment the following line:
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core:1.9.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.squareup.picasso:picasso:2.8'
     implementation project(':drawview')
-    //And comment the following line:
-    //implementation 'com.byox.drawview:drawview:1.3.1'
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'com.android.support.test:runner:1.0.1'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.1'
+    implementation project(':tapbarmenu')
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test:rules:1.5.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }

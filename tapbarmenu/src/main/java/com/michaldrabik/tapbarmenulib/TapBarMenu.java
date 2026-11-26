@@ -1,3 +1,6 @@
+/* Modified for AndroidX and Quick Draw Everywhere QA on 2026-11-26.
+ * Original attribution is preserved below and in THIRD_PARTY_NOTICES.md.
+ */
 package com.michaldrabik.tapbarmenulib;
 
 import android.animation.Animator;
@@ -13,9 +16,9 @@ import android.graphics.Path;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.support.annotation.NonNull;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.content.res.ResourcesCompat;
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -357,8 +360,16 @@ public class TapBarMenu extends LinearLayout {
 	@Override
 	protected void onSizeChanged(int w, int h, int oldw, int oldh) {
 		super.onSizeChanged(w, h, oldw, oldh);
+		animatorSet.cancel();
 		updateDimensions(w, h);
-		yPosition = getY();
+		yPosition = getTop();
+		if (state == State.OPENED) {
+			button[LEFT] = 0;
+			button[RIGHT] = w;
+			button[TOP] = 0;
+			button[BOTTOM] = h;
+			button[RADIUS] = 0;
+		}
 	}
 	
 	@Override
@@ -542,14 +553,25 @@ public class TapBarMenu extends LinearLayout {
 	}
 	
 	private void onDestroy() {
-		iconOpenedDrawable = null;
-		iconClosedDrawable = null;
-		for (int i = 0; i < 5; i++) {
-			animator[i] = null;
+		// Floating canvases detach temporarily. Keep the reusable view's fields,
+		// and stop every callback before the window leaves the screen.
+		animatorSet.cancel();
+		animate().cancel();
+		if (iconOpenedDrawable instanceof Animatable) ((Animatable) iconOpenedDrawable).stop();
+		if (iconClosedDrawable instanceof Animatable) ((Animatable) iconClosedDrawable).stop();
+		state = State.CLOSED;
+		updateDimensions(width, height);
+		setY(yPosition);
+		for (int i = 0; i < getChildCount(); i++) {
+			View child = getChildAt(i);
+			child.animate().setListener(null);
+			child.animate().cancel();
+			child.setTranslationY(0f);
+			child.setScaleX(1f);
+			child.setScaleY(1f);
+			child.setAlpha(1f);
+			child.setVisibility(GONE);
 		}
-		animator = null;
-		button = null;
-		onClickListener = null;
 	}
 	
 	private enum State {
