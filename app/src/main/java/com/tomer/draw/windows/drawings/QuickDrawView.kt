@@ -56,6 +56,7 @@ import com.tomer.draw.utils.AppPrefs
 import com.tomer.draw.utils.DRAWING_SAVED
 import com.tomer.draw.utils.ExportFormat
 import com.tomer.draw.utils.ShareHelper
+import com.tomer.draw.utils.UiFeedback
 import com.tomer.draw.utils.hasPermissions
 import com.tomer.draw.utils.helpers.DisplaySize
 import com.tomer.draw.windows.FloatingView
@@ -112,7 +113,11 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
     private var permissionHideAfter = true
     var onDrawingFinished: OnDrawingFinished? = null
 
-    override fun origHeight() = (display.getHeight() * if (fullScreen) 0.95f else 0.82f).toInt()
+    override fun origHeight() = if (fullScreen) {
+        WindowManager.LayoutParams.MATCH_PARENT
+    } else {
+        (display.getUsableHeight() * 0.94f).toInt()
+    }
     override fun origWidth() = WindowManager.LayoutParams.MATCH_PARENT
     override fun gravity() = Gravity.CENTER
     private fun button(id: Int): AppCompatImageView = findViewById(id)
@@ -142,60 +147,62 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         drawing.isStylusOnly = AppPrefs.isStylusOnly(context)
         drawing.isPressureEnabled = AppPrefs.isPressureEnabled(context)
 
-        // Window controls
-        button(R.id.cancel).setOnClickListener {
+        // Window controls with tactile + press-scale + ripple feedback
+        UiFeedback.bindClick(button(R.id.cancel)) {
             closePanel()
             requestClose { onDrawingFinished?.OnDrawingClosed() }
         }
-        button(R.id.minimize).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.minimize)) {
             if (!busy) {
                 closePanel()
                 persistCurrentDraftAsync()
                 onDrawingFinished?.OnDrawingClosed()
             }
         }
-        button(R.id.maximize).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.maximize)) {
             fullScreen = !fullScreen
             onDisplayChanged()
+            updateToolState()
+            showHint(if (fullScreen) R.string.canvas_maximized else R.string.canvas_restored, 1400L)
         }
 
         // Top toolbar actions
-        pageIndicator.setOnClickListener { closePanel(); showDraftPagesDialog() }
-        button(R.id.transparent_toggle).setOnClickListener { toggleTransparentOverlay() }
-        button(R.id.undo).setOnClickListener {
+        UiFeedback.bindClick(pageIndicator) { closePanel(); showDraftPagesDialog() }
+        UiFeedback.bindClick(button(R.id.transparent_toggle)) { toggleTransparentOverlay() }
+        UiFeedback.bindClick(button(R.id.undo)) {
             if (drawing.undo()) {
                 changes++
                 scheduleDraftAutoSave()
             }
             refreshHistory()
         }
-        button(R.id.redo).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.redo)) {
             if (drawing.redo()) {
                 changes++
                 scheduleDraftAutoSave()
             }
             refreshHistory()
         }
-        button(R.id.clear_canvas).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.clear_canvas)) {
             closePanel()
             drawing.clearCanvasUndoable()
             changes++
             scheduleDraftAutoSave()
             refreshHistory()
-            toast(R.string.canvas_cleared_undoable)
+            showHint(R.string.canvas_cleared_undoable, 2200L)
         }
-        button(R.id.share).setOnClickListener { closePanel(); shareOrCopyCurrentCanvas() }
-        button(R.id.save).setOnClickListener { closePanel(); save() }
+        UiFeedback.bindClick(button(R.id.share)) { closePanel(); shareOrCopyCurrentCanvas() }
+        UiFeedback.bindClick(button(R.id.save)) { closePanel(); save() }
 
         // Zoom reset & crop bar
-        zoomResetChip.setOnClickListener { drawing.resetZoom() }
-        modeHintBanner.setOnClickListener { modeHintBanner.visibility = View.GONE }
-        findViewById<View>(R.id.crop_cancel).setOnClickListener {
+        UiFeedback.bindClick(zoomResetChip) { drawing.resetZoom() }
+        UiFeedback.bindClick(modeHintBanner) { modeHintBanner.visibility = View.GONE }
+        UiFeedback.bindClick(findViewById(R.id.crop_cancel)) {
             drawing.cancelCropMode()
             cropActionBar.visibility = View.GONE
             updateToolState()
         }
-        findViewById<View>(R.id.crop_apply).setOnClickListener {
+        UiFeedback.bindClick(findViewById(R.id.crop_apply)) {
             if (drawing.applyCrop()) {
                 changes++
                 scheduleDraftAutoSave()
@@ -206,27 +213,29 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         }
 
         // Bottom TapBarMenu tools
-        button(R.id.color_pick).setOnClickListener { togglePanel("color") }
-        button(R.id.shapes_pick).setOnClickListener { togglePanel("brushes") }
-        button(R.id.eraser).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.color_pick)) { togglePanel("color") }
+        UiFeedback.bindClick(button(R.id.shapes_pick)) { togglePanel("brushes") }
+        UiFeedback.bindClick(button(R.id.eraser)) {
             closePanel()
             if (drawing.drawingMode == DrawingMode.ERASER) {
                 drawing.drawingMode = DrawingMode.DRAW
                 drawing.drawWidth = penWidth
+                showHint(toolLabelRes(drawing.drawingTool), 1300L)
             } else {
                 drawing.drawingMode = DrawingMode.ERASER
                 drawing.drawWidth = eraserWidth
+                showHint(R.string.tool_eraser_active, 1300L)
             }
             updateToolState()
         }
-        button(R.id.add_text).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.add_text)) {
             closePanel()
             drawing.drawingMode = DrawingMode.TEXT
             updateToolState()
-            showHint(R.string.tap_or_drag_text)
+            showHint(R.string.tap_or_drag_text, 3000L)
         }
-        button(R.id.canvas_settings).setOnClickListener { togglePanel("canvas") }
-        button(R.id.gallery).setOnClickListener {
+        UiFeedback.bindClick(button(R.id.canvas_settings)) { togglePanel("canvas") }
+        UiFeedback.bindClick(button(R.id.gallery)) {
             closePanel()
             persistCurrentDraftAsync()
             removeFromWindow()
@@ -383,8 +392,8 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         val transparent = drawing.canvasBackgroundAlpha < 255 || drawing.canvasTemplate == CanvasTemplate.TRANSPARENT
         val seeThrough = drawing.canvasBackgroundAlpha == 0
         val eyeBtn = button(R.id.transparent_toggle)
-        eyeBtn.alpha = if (seeThrough) 1f else 0.72f
-        eyeBtn.setBackgroundResource(if (seeThrough) R.drawable.bg_toolbar_accent_circle else 0)
+        eyeBtn.alpha = if (seeThrough) 1f else 0.78f
+        eyeBtn.setBackgroundResource(if (seeThrough) R.drawable.bg_toolbar_accent_circle else R.drawable.bg_toolbar_btn)
         if (drawing.canvasBackgroundAlpha < 255) {
             canvasFrame.background = GradientDrawable().apply {
                 setColor(Color.TRANSPARENT)
@@ -398,11 +407,23 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         }
     }
 
-    private fun showHint(textRes: Int) {
+    private fun toolLabelRes(tool: DrawingTool): Int = when (tool) {
+        DrawingTool.PEN -> R.string.tool_pen
+        DrawingTool.HIGHLIGHTER -> R.string.tool_highlighter
+        DrawingTool.LINE -> R.string.tool_line
+        DrawingTool.ARROW -> R.string.tool_arrow
+        DrawingTool.RECTANGLE -> R.string.tool_rectangle
+        DrawingTool.CIRCLE -> R.string.tool_circle
+        DrawingTool.ELLIPSE -> R.string.tool_ellipse
+        DrawingTool.MOSAIC -> R.string.tool_mosaic
+        DrawingTool.EYEDROPPER -> R.string.tool_eyedropper
+    }
+
+    private fun showHint(textRes: Int, durationMs: Long = 3000L) {
         modeHintBanner.setText(textRes)
         modeHintBanner.visibility = View.VISIBLE
         handler.removeCallbacks(hideHintRunnable)
-        handler.postDelayed(hideHintRunnable, 3500L)
+        handler.postDelayed(hideHintRunnable, durationMs)
     }
 
     private val hideHintRunnable = Runnable { modeHintBanner.visibility = View.GONE }
@@ -443,9 +464,9 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
                         if (drawing.drawingTool != DrawingTool.EYEDROPPER) {
                             toolBeforeEyedropper = drawing.drawingTool
                         }
-                        showHint(R.string.eyedropper_hint)
+                        showHint(R.string.eyedropper_hint, 3000L)
                     } else {
-                        modeHintBanner.visibility = View.GONE
+                        showHint(toolLabelRes(tool), 1300L)
                     }
                     drawing.drawingMode = DrawingMode.DRAW
                     drawing.drawingTool = tool
@@ -492,6 +513,7 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
                         changes++
                         scheduleDraftAutoSave()
                         refreshHistory()
+                        showHint(R.string.rotated_90_done, 1400L)
                     }
                 },
                 onEnterCrop = {
@@ -523,6 +545,7 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
             height = ViewGroup.LayoutParams.WRAP_CONTENT
         }
         panelScroll.visibility = View.VISIBLE
+        updateToolState()
         panelScroll.post {
             if (panelScroll.height > maxH) {
                 panelScroll.layoutParams = (panelScroll.layoutParams as FrameLayout.LayoutParams).apply {
@@ -533,8 +556,10 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
     }
 
     private fun closePanel() {
+        if (activePanel == null && panelScroll.visibility != View.VISIBLE) return
         activePanel = null
         panelScroll.visibility = View.GONE
+        updateToolState()
     }
 
     private fun applyPenColor(color: Int) {
@@ -748,15 +773,26 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         val textMode = drawing.drawingMode == DrawingMode.TEXT
         val drawMode = drawing.drawingMode == DrawingMode.DRAW
 
+        button(R.id.maximize).setBackgroundResource(
+            if (fullScreen) R.drawable.bg_toolbar_active else R.drawable.bg_toolbar_btn
+        )
+
         button(R.id.eraser).setImageResource(if (erasing) R.drawable.ic_pencil else R.drawable.ic_erase)
-        button(R.id.eraser).alpha = if (erasing) 1f else 0.78f
-        button(R.id.eraser).setBackgroundResource(if (erasing) R.drawable.bg_toolbar_pill else 0)
+        button(R.id.eraser).alpha = if (erasing) 1f else 0.82f
+        button(R.id.eraser).setBackgroundResource(if (erasing) R.drawable.bg_toolbar_active else R.drawable.bg_toolbar_btn)
 
-        button(R.id.add_text).alpha = if (textMode) 1f else 0.78f
-        button(R.id.add_text).setBackgroundResource(if (textMode) R.drawable.bg_toolbar_pill else 0)
+        button(R.id.add_text).alpha = if (textMode) 1f else 0.82f
+        button(R.id.add_text).setBackgroundResource(if (textMode) R.drawable.bg_toolbar_active else R.drawable.bg_toolbar_btn)
 
-        button(R.id.shapes_pick).alpha = if (drawMode) 1f else 0.78f
-        button(R.id.shapes_pick).setBackgroundResource(if (drawMode) R.drawable.bg_toolbar_pill else 0)
+        button(R.id.shapes_pick).alpha = if (drawMode) 1f else 0.82f
+        button(R.id.shapes_pick).setBackgroundResource(if (drawMode) R.drawable.bg_toolbar_active else R.drawable.bg_toolbar_btn)
+
+        button(R.id.color_pick).setBackgroundResource(
+            if (activePanel == "color") R.drawable.bg_toolbar_pill else R.drawable.bg_toolbar_btn
+        )
+        button(R.id.canvas_settings).setBackgroundResource(
+            if (activePanel == "canvas") R.drawable.bg_toolbar_pill else R.drawable.bg_toolbar_btn
+        )
 
         // Tint the color picker icon with a bright visible indicator on dark Studio Ink bar
         val c = drawing.drawColor
@@ -837,7 +873,7 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
         val bgButtons = mutableListOf<Pair<TextView, Int>>()
         fun refreshBgChips() {
             for ((btn, bg) in bgButtons) {
-                btn.background = GradientDrawable().apply {
+                val base = GradientDrawable().apply {
                     cornerRadius = 6f * density
                     setColor(if (bg == 0) Color.rgb(240, 242, 246) else bg)
                     setStroke(
@@ -846,6 +882,7 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
                     )
                 }
                 val isDarkBg = bg == Color.argb(200, 24, 28, 36) || bg == Color.argb(220, 63, 81, 181)
+                btn.background = UiFeedback.rippleWrap(context, base, darkSurface = isDarkBg, cornerRadiusDp = 6f)
                 btn.setTextColor(if (isDarkBg) Color.WHITE else Color.rgb(36, 42, 52))
             }
         }
@@ -858,7 +895,7 @@ class QuickDrawView(context: Context) : FrameLayout(context), FloatingView {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                     rightMargin = (4 * density).toInt()
                 }
-                setOnClickListener {
+                UiFeedback.bindClick(this) {
                     chosenBg = bgColor
                     if (bgColor == Color.argb(200, 24, 28, 36) || bgColor == Color.argb(220, 63, 81, 181)) {
                         chosenColor = Color.WHITE

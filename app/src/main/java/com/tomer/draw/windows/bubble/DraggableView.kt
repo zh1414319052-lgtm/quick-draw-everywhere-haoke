@@ -22,6 +22,7 @@ import androidx.core.widget.ImageViewCompat
 import com.tomer.draw.R
 import com.tomer.draw.gallery.MainActivity
 import com.tomer.draw.utils.AppPrefs
+import com.tomer.draw.utils.UiFeedback
 import com.tomer.draw.utils.helpers.DisplaySize
 import com.tomer.draw.windows.FloatingView
 import com.tomer.draw.windows.HolderService
@@ -87,6 +88,7 @@ class DraggableView(context: Context) : AppCompatImageView(context), FloatingVie
                     alpha = 1f
                     translationX = 0f
                     tuckedAtEdge = false
+                    animate().scaleX(0.90f).scaleY(0.90f).setDuration(65L).start()
                     downX = event.rawX
                     downY = event.rawY
                     initialX = currentX
@@ -113,12 +115,17 @@ class DraggableView(context: Context) : AppCompatImageView(context), FloatingVie
                 }
                 MotionEvent.ACTION_UP -> {
                     handler.removeCallbacks(longPressRunnable)
-                    if (!dragging && !longPressed) performClick()
+                    animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                    if (!dragging && !longPressed) {
+                        UiFeedback.tapFeedback(this)
+                        performClick()
+                    }
                     snapToEdge()
                     fadeOut()
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPressRunnable)
+                    animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
                     fadeOut()
                 }
             }

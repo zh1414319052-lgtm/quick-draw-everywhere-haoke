@@ -29,6 +29,7 @@ import com.tomer.draw.R
 import com.tomer.draw.utils.DRAWING_SAVED
 import com.tomer.draw.utils.PREFS_KEYS
 import com.tomer.draw.utils.ShareHelper
+import com.tomer.draw.utils.UiFeedback
 import com.tomer.draw.utils.askDrawOverPermission
 import com.tomer.draw.utils.canDrawOverlaysCompat
 import com.tomer.draw.windows.HolderService
@@ -88,21 +89,21 @@ class MainFragment : Fragment() {
                 else HolderService.start(requireContext(), HolderService.ACTION_STOP)
             }
         }
-        view.findViewById<View>(R.id.new_drawing).setOnClickListener { enableDrawing(true) }
-        view.findViewById<View>(R.id.open_transparent).setOnClickListener { enableDrawing(true, transparent = true) }
-        view.findViewById<View>(R.id.open_image).setOnClickListener {
+        UiFeedback.bindClick(view.findViewById(R.id.new_drawing), scaleDown = 0.95f) { enableDrawing(true) }
+        UiFeedback.bindClick(view.findViewById(R.id.open_transparent), scaleDown = 0.95f) { enableDrawing(true, transparent = true) }
+        UiFeedback.bindClick(view.findViewById(R.id.open_image), scaleDown = 0.95f) {
             val intent = Intent(if (Build.VERSION.SDK_INT >= 19) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT)
                 .setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
             try { startActivityForResult(intent, 72) }
             catch (_: ActivityNotFoundException) { toast(R.string.no_image_picker) }
         }
-        view.findViewById<View>(R.id.gallery_status).setOnClickListener { reloadList() }
+        UiFeedback.bindClick(view.findViewById(R.id.gallery_status), scaleDown = 0.98f) { reloadList() }
 
-        view.findViewById<View>(R.id.multi_select_toggle).setOnClickListener {
-            if (allItems.isEmpty()) return@setOnClickListener
+        UiFeedback.bindClick(view.findViewById(R.id.multi_select_toggle), scaleDown = 0.93f) {
+            if (allItems.isEmpty()) return@bindClick
             setSelectionMode(!selectionMode)
         }
-        view.findViewById<View>(R.id.batch_select_all).setOnClickListener {
+        UiFeedback.bindClick(view.findViewById(R.id.batch_select_all), scaleDown = 0.93f) {
             if (selectedUris.size == allItems.size) {
                 selectedUris.clear()
             } else {
@@ -112,21 +113,21 @@ class MainFragment : Fragment() {
             updateSelectionBar()
             adapter?.notifyDataSetChanged()
         }
-        view.findViewById<View>(R.id.batch_share).setOnClickListener {
+        UiFeedback.bindClick(view.findViewById(R.id.batch_share), scaleDown = 0.93f) {
             val uris = allItems.filter { it.uri in selectedUris }.map { it.uri }
             if (uris.isEmpty()) {
                 toast(R.string.select_at_least_one)
-                return@setOnClickListener
+                return@bindClick
             }
             if (!ShareHelper.shareMultipleImages(requireContext(), uris)) {
                 toast(R.string.share_failed)
             }
         }
-        view.findViewById<View>(R.id.batch_delete).setOnClickListener {
+        UiFeedback.bindClick(view.findViewById(R.id.batch_delete), scaleDown = 0.93f) {
             val targets = allItems.filter { it.uri in selectedUris }
             if (targets.isEmpty()) {
                 toast(R.string.select_at_least_one)
-                return@setOnClickListener
+                return@bindClick
             }
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.delete)

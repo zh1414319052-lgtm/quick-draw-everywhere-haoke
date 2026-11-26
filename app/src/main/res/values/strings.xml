@@ -146,4 +146,8 @@
     <string name="drawing_default_label">Quick sketch</string>
     <string name="haoke_tools">Haoke Tools</string>
     <string name="no_browser_found">No web browser is available on this device.</string>
+    <string name="canvas_maximized">Full-screen canvas</string>
+    <string name="canvas_restored">Restored canvas size</string>
+    <string name="rotated_90_done">Rotated 90° clockwise</string>
+    <string name="tool_eraser_active">Eraser</string>
 </resources>

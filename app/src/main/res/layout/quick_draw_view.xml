@@ -10,7 +10,7 @@
     <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_canvas_toolbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -20,9 +20,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/cancel"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/close_canvas"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_close"
             app:tint="@color/white" />
@@ -30,9 +33,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/maximize"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/resize_canvas"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_maximize"
             app:tint="@color/white" />
@@ -40,9 +46,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/minimize"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/minimize_canvas"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_minimize"
             app:tint="@color/white" />
@@ -55,6 +64,8 @@
             android:layout_marginRight="2dp"
             android:layout_weight="1.2"
             android:background="@drawable/bg_toolbar_pill"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="1/1"
             android:textColor="@color/white"
@@ -68,7 +79,10 @@
             android:layout_marginLeft="1dp"
             android:layout_marginRight="1dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/transparent_overlay_mode"
+            android:focusable="true"
             android:padding="7dp"
             app:srcCompat="@drawable/ic_eye_overlay"
             app:tint="@color/white" />
@@ -76,9 +90,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/undo"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/undo"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_undo"
             app:tint="@color/white" />
@@ -86,9 +103,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/redo"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/redo"
+            android:focusable="true"
             android:padding="8dp"
             android:rotationY="180"
             app:srcCompat="@drawable/ic_undo"
@@ -97,9 +117,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/clear_canvas"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/clear_canvas"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_clear_canvas"
             app:tint="@color/white" />
@@ -107,9 +130,12 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/share"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_btn"
+            android:clickable="true"
             android:contentDescription="@string/share"
+            android:focusable="true"
             android:padding="8dp"
             app:srcCompat="@drawable/ic_share"
             app:tint="@color/white" />
@@ -121,12 +147,15 @@
             android:layout_marginStart="2dp"
             android:layout_marginLeft="2dp"
             android:background="@drawable/bg_toolbar_accent_circle"
+            android:clickable="true"
             android:contentDescription="@string/save"
+            android:focusable="true"
             android:padding="7dp"
             app:srcCompat="@drawable/ic_save"
             app:tint="@color/white" />
     </LinearLayout>
 
+    <!-- Full-bleed Canvas Area with Floating Bottom TapBarMenu Overlay -->
     <FrameLayout
         android:id="@+id/canvas_frame"
         android:layout_width="match_parent"
@@ -164,6 +193,8 @@
             android:layout_gravity="top|end"
             android:layout_margin="10dp"
             android:background="@drawable/bg_floating_chip"
+            android:clickable="true"
+            android:focusable="true"
             android:paddingLeft="12dp"
             android:paddingTop="5dp"
             android:paddingRight="12dp"
@@ -179,7 +210,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="70dp"
             android:background="@drawable/bg_dark_pill_bar"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -228,6 +259,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
+            android:layout_marginBottom="56dp"
             android:background="@drawable/bg_bottom_sheet_panel"
             android:visibility="gone">
 
@@ -240,99 +272,117 @@
                 android:paddingRight="16dp"
                 android:paddingBottom="14dp" />
         </ScrollView>
+
+        <!-- Studio Ink Floating Bottom TapBarMenu (overlays canvas, zero wasted bottom space) -->
+        <com.michaldrabik.tapbarmenulib.TapBarMenu
+            android:id="@+id/tapBarMenu"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:contentDescription="@string/tools"
+            app:tbm_backgroundColor="@color/studio_ink">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/color_pick"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/color"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_color"
+                app:tint="@color/white" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/shapes_pick"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/brushes_and_shapes"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_shapes"
+                app:tint="@color/white" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/eraser"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/eraser"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_erase"
+                app:tint="@color/white" />
+
+            <android.widget.Space
+                android:layout_width="54dp"
+                android:layout_height="match_parent" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/add_text"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/text"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_text"
+                app:tint="@color/white" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/canvas_settings"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/canvas_options"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_canvas_settings"
+                app:tint="@color/white" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/gallery"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_toolbar_btn"
+                android:clickable="true"
+                android:contentDescription="@string/gallery"
+                android:focusable="true"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_gallery"
+                app:tint="@color/white" />
+        </com.michaldrabik.tapbarmenulib.TapBarMenu>
     </FrameLayout>
-
-    <!-- Studio Ink Unified Bottom TapBarMenu -->
-    <com.michaldrabik.tapbarmenulib.TapBarMenu
-        android:id="@+id/tapBarMenu"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="0dp"
-        android:contentDescription="@string/tools"
-        app:tbm_backgroundColor="@color/studio_ink">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/color_pick"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/color"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_color"
-            app:tint="@color/white" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/shapes_pick"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/brushes_and_shapes"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_shapes"
-            app:tint="@color/white" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/eraser"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/eraser"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_erase"
-            app:tint="@color/white" />
-
-        <android.widget.Space
-            android:layout_width="56dp"
-            android:layout_height="match_parent" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/add_text"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/text"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_text"
-            app:tint="@color/white" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/canvas_settings"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/canvas_options"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_canvas_settings"
-            app:tint="@color/white" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/gallery"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/gallery"
-            android:padding="8dp"
-            app:srcCompat="@drawable/ic_gallery"
-            app:tint="@color/white" />
-    </com.michaldrabik.tapbarmenulib.TapBarMenu>
 
 </LinearLayout>

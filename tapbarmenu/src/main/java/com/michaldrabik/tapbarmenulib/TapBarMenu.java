@@ -11,6 +11,7 @@ import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.Animatable;
@@ -21,7 +22,9 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import android.util.AttributeSet;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
+import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -52,6 +55,10 @@ public class TapBarMenu extends LinearLayout {
 	private Path path = new Path();
 	private State state = State.CLOSED;
 	private Paint paint;
+	private Paint pressOverlayPaint;
+	private boolean buttonPressed;
+	private float buttonPressScale = 1f;
+	private ValueAnimator pressScaleAnimator;
 	private int animationDuration;
 	private float width;
 	private float height;
@@ -176,6 +183,30 @@ public class TapBarMenu extends LinearLayout {
 		paint = new Paint();
 		paint.setColor(backgroundColor);
 		paint.setAntiAlias(true);
+		pressOverlayPaint = new Paint();
+		pressOverlayPaint.setColor(Color.argb(68, 255, 255, 255));
+		pressOverlayPaint.setAntiAlias(true);
+	}
+
+	private void animateButtonPress(boolean pressed) {
+		if (buttonPressed == pressed) return;
+		buttonPressed = pressed;
+		if (pressScaleAnimator != null) {
+			pressScaleAnimator.cancel();
+		}
+		float target = pressed ? 0.90f : 1f;
+		pressScaleAnimator = ValueAnimator.ofFloat(buttonPressScale, target);
+		pressScaleAnimator.setDuration(pressed ? 65 : 130);
+		pressScaleAnimator.setInterpolator(DECELERATE_INTERPOLATOR);
+		pressScaleAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+			@Override
+			public void onAnimationUpdate(ValueAnimator anim) {
+				buttonPressScale = (float) anim.getAnimatedValue();
+				invalidate();
+			}
+		});
+		pressScaleAnimator.start();
+		invalidate();
 	}
 	
 	@Override
@@ -215,7 +246,7 @@ public class TapBarMenu extends LinearLayout {
 		}
 		ViewGroup parentView = (ViewGroup) TapBarMenu.this.getParent();
 		this.animate()
-				.y(menuAnchor == MENU_ANCHOR_BOTTOM ? parentView.getBottom() - height : 0)
+				.y(menuAnchor == MENU_ANCHOR_BOTTOM ? parentView.getHeight() - height : 0)
 				.setDuration(animationDuration)
 				.setInterpolator(DECELERATE_INTERPOLATOR)
 				.start();
@@ -378,13 +409,32 @@ public class TapBarMenu extends LinearLayout {
 			invalidate();
 			return;
 		}
-		canvas.drawPath(
-				createRoundedRectPath(button[LEFT], button[TOP], button[RIGHT], button[BOTTOM],
-						button[RADIUS], button[RADIUS], false), paint);
+		boolean applyScale = (state == State.CLOSED && buttonPressScale != 1f);
+		if (applyScale) {
+			float cx = (button[LEFT] + button[RIGHT]) * 0.5f;
+			float cy = (button[TOP] + button[BOTTOM]) * 0.5f;
+			canvas.save();
+			canvas.scale(buttonPressScale, buttonPressScale, cx, cy);
+		}
+		Path rounded = createRoundedRectPath(button[LEFT], button[TOP], button[RIGHT], button[BOTTOM],
+				button[RADIUS], button[RADIUS], false);
+		canvas.drawPath(rounded, paint);
+		if (buttonPressed) {
+			if (state == State.CLOSED) {
+				canvas.drawPath(rounded, pressOverlayPaint);
+			} else {
+				float cx = (buttonLeftInitial + buttonRightInitial) * 0.5f;
+				float cy = height * 0.5f;
+				canvas.drawCircle(cx, cy, buttonSize * 0.44f, pressOverlayPaint);
+			}
+		}
 		if (state == State.CLOSED) {
 			iconClosedDrawable.draw(canvas);
 		} else {
 			iconOpenedDrawable.draw(canvas);
+		}
+		if (applyScale) {
+			canvas.restore();
 		}
 	}
 	
@@ -530,20 +580,53 @@ public class TapBarMenu extends LinearLayout {
 		return path;
 	}
 	
+	private boolean isPointInCenterButton(float x, float y) {
+		return x >= buttonLeftInitial && x <= buttonRightInitial && y >= 0 && y <= height;
+	}
+
 	@Override
 	public boolean onInterceptTouchEvent(MotionEvent event) {
-		return (event.getX() > buttonLeftInitial && event.getX() < buttonRightInitial);
+		return isPointInCenterButton(event.getX(), event.getY());
 	}
 	
 	@Override
 	public boolean onTouchEvent(@NonNull MotionEvent event) {
-		if ((event.getX() > buttonLeftInitial && event.getX() < buttonRightInitial) &&
-				(event.getAction() == MotionEvent.ACTION_UP)) {
-			if (onClickListener != null) {
-				onClickListener.onClick(this);
-			}
+		boolean inCenter = isPointInCenterButton(event.getX(), event.getY());
+		if (state == State.CLOSED && !inCenter && !buttonPressed) {
+			// Pass through touches outside the circular FAB so users can draw near the bottom edge.
+			return false;
 		}
-		return true;
+		switch (event.getActionMasked()) {
+			case MotionEvent.ACTION_DOWN:
+				if (inCenter) {
+					animateButtonPress(true);
+					return true;
+				}
+				return state == State.OPENED;
+			case MotionEvent.ACTION_MOVE:
+				if (buttonPressed && !inCenter) {
+					animateButtonPress(false);
+				}
+				return true;
+			case MotionEvent.ACTION_UP:
+				boolean wasPressed = buttonPressed;
+				animateButtonPress(false);
+				if (inCenter && wasPressed) {
+					performHapticFeedback(
+							HapticFeedbackConstants.VIRTUAL_KEY,
+							HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
+					);
+					playSoundEffect(SoundEffectConstants.CLICK);
+					if (onClickListener != null) {
+						onClickListener.onClick(this);
+					}
+				}
+				return true;
+			case MotionEvent.ACTION_CANCEL:
+				animateButtonPress(false);
+				return true;
+		}
+		return state == State.OPENED;
 	}
 	
 	@Override
@@ -556,6 +639,9 @@ public class TapBarMenu extends LinearLayout {
 		// Floating canvases detach temporarily. Keep the reusable view's fields,
 		// and stop every callback before the window leaves the screen.
 		animatorSet.cancel();
+		if (pressScaleAnimator != null) pressScaleAnimator.cancel();
+		buttonPressed = false;
+		buttonPressScale = 1f;
 		animate().cancel();
 		if (iconOpenedDrawable instanceof Animatable) ((Animatable) iconOpenedDrawable).stop();
 		if (iconClosedDrawable instanceof Animatable) ((Animatable) iconClosedDrawable).stop();

@@ -35,6 +35,7 @@ import com.tomer.draw.utils.AppLanguage
 import com.tomer.draw.utils.AppPrefs
 import com.tomer.draw.utils.ExportFormat
 import com.tomer.draw.utils.PREFS_KEYS
+import com.tomer.draw.utils.UiFeedback
 import com.tomer.draw.windows.HolderService
 
 class MainActivity : AppCompatActivity() {
@@ -259,12 +260,13 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.studio_danger))
             setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-            background = GradientDrawable().apply {
+            val base = GradientDrawable().apply {
                 cornerRadius = 12f * d
                 setColor(ContextCompat.getColor(this@MainActivity, R.color.studio_danger_soft))
                 setStroke((1 * d).toInt(), Color.rgb(254, 202, 202))
             }
-            setOnClickListener {
+            background = UiFeedback.rippleWrap(this@MainActivity, base, darkSurface = false, cornerRadiusDp = 12f)
+            UiFeedback.bindClick(this, scaleDown = 0.96f) {
                 DraftManager.clearAllDrafts(this@MainActivity)
                 Toast.makeText(this@MainActivity, R.string.drafts_cleared, Toast.LENGTH_LONG).show()
             }

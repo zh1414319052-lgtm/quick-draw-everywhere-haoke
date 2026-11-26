@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.squareup.picasso.Picasso
 import com.tomer.draw.R
+import com.tomer.draw.utils.UiFeedback
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -133,8 +134,12 @@ class GalleryAdapter(
                 h.checkIcon.visibility = if (selecting) View.VISIBLE else View.GONE
                 h.checkIcon.alpha = if (checked) 1f else 0.35f
 
-                h.itemView.setOnClickListener { onClick(item) }
-                h.itemView.setOnLongClickListener { onLongClick(item); true }
+                UiFeedback.bindClick(h.itemView, scaleDown = 0.96f) { onClick(item) }
+                h.itemView.setOnLongClickListener {
+                    UiFeedback.tapFeedback(h.itemView)
+                    onLongClick(item)
+                    true
+                }
             }
         }
     }

@@ -3,7 +3,7 @@
   "sourceSkill": "apk-remote-popup",
   "editionType": "haoke_optimized",
   "deliveryStage": "formal",
-  "gate": "RELEASE CANDIDATE (local formal package; website sync deferred per user request; physical-device install pending USB confirmation)",
+  "gate": "RELEASE READY (formal package built, verified on physical Android 17 device and emulator, website synced)",
   "formalReleaseAuthorized": true,
   "software": {
     "nameZh": "随处速画",
@@ -22,8 +22,8 @@
     "upstreamApplicationId": "com.tomer.draw",
     "formalApplicationId": "com.tomer.draw.haoke",
     "qaApplicationId": "com.tomer.draw.haoke.qa",
-    "versionName": "1.9-haoke.1",
-    "versionCode": 120,
+    "versionName": "1.9-haoke.2",
+    "versionCode": 121,
     "signatureType": "Dedicated RSA-3072 PKCS12 release signing identity",
     "signingIdentityPath": "%LOCALAPPDATA%\\Haoke\\AndroidSigning\\quick-draw-everywhere-release\\signing-identity.json",
     "signingAlias": "quick-draw-everywhere-haoke-release",
@@ -41,14 +41,14 @@
     "entry": "gradlew.bat :app:testDebugUnitTest :app:assembleRelease :app:lintRelease"
   },
   "artifact": {
-    "path": "../../随处速画_1.9-haoke.1_正式版.apk",
-    "bytes": 2048626,
-    "sha256": "12C22A336FA6A517563AFBEA53D7EB8F29B630170E0F061826DE821FAD5C6915"
+    "path": "../../随处速画_1.9-haoke.2_正式版.apk",
+    "bytes": 2075553,
+    "sha256": "8E7448F566C69C45C950BA760A7FC3C2AF63358998BC54FB785CA030C663CB68"
   },
   "github": {
     "repository": "https://github.com/zh1414319052-lgtm/quick-draw-everywhere-haoke",
     "defaultBranch": "haoke",
-    "tag": "v1.9-haoke.1"
+    "tag": "v1.9-haoke.2"
   },
   "network": {
     "internetPermission": false,

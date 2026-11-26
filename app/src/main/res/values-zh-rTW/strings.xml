@@ -146,4 +146,8 @@
     <string name="drawing_default_label">速画作品</string>
     <string name="haoke_tools">浩科工具站</string>
     <string name="no_browser_found">设备上没有可用的浏览器。</string>
+    <string name="canvas_maximized">已切换全屏画布</string>
+    <string name="canvas_restored">已还原默认画布大小</string>
+    <string name="rotated_90_done">已顺时针旋转 90°</string>
+    <string name="tool_eraser_active">橡皮擦</string>
 </resources>

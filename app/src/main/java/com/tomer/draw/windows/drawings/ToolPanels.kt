@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -23,6 +24,7 @@ import com.byox.drawview.views.DrawView
 import com.tomer.draw.R
 import com.tomer.draw.utils.AppPrefs
 import com.tomer.draw.utils.ExportFormat
+import com.tomer.draw.utils.UiFeedback
 
 /** Live preview strip displaying current brush color, alpha, width, dash and highlighter look. */
 class BrushPreviewView(context: Context) : View(context) {
@@ -133,16 +135,18 @@ object ToolPanels {
 
     private fun dp(context: Context, value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
-    private fun chipBg(context: Context, selected: Boolean, accentSelected: Boolean = false): GradientDrawable =
-        GradientDrawable().apply {
+    private fun chipBg(context: Context, selected: Boolean, accentSelected: Boolean = false): Drawable {
+        val base = GradientDrawable().apply {
             cornerRadius = dp(context, 10).toFloat()
             val selColor = if (accentSelected) STUDIO_ACCENT else STUDIO_INK
             setColor(if (selected) selColor else STUDIO_SURFACE_SUBTLE)
             setStroke(dp(context, 1), if (selected) selColor else STUDIO_BORDER)
         }
+        return UiFeedback.rippleWrap(context, base, darkSurface = selected, cornerRadiusDp = 10f)
+    }
 
-    private fun swatchDrawable(context: Context, color: Int, selected: Boolean): GradientDrawable =
-        GradientDrawable().apply {
+    private fun swatchDrawable(context: Context, color: Int, selected: Boolean): Drawable {
+        val base = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(color)
             val strokeColor = when {
@@ -152,6 +156,9 @@ object ToolPanels {
             }
             setStroke(dp(context, if (selected) 3 else 1), strokeColor)
         }
+        val dark = Color.red(color) + Color.green(color) + Color.blue(color) < 380
+        return UiFeedback.rippleWrap(context, base, darkSurface = dark, oval = true)
+    }
 
     private fun sheetHeader(context: Context, titleRes: Int, onClose: () -> Unit): LinearLayout {
         val wrapper = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -184,12 +191,13 @@ object ToolPanels {
             textSize = 12f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(STUDIO_ACCENT)
-            background = GradientDrawable().apply {
+            val base = GradientDrawable().apply {
                 cornerRadius = dp(context, 999).toFloat()
                 setColor(Color.rgb(239, 246, 255))
             }
+            background = UiFeedback.rippleWrap(context, base, darkSurface = false, cornerRadiusDp = 999f)
             setPadding(dp(context, 12), dp(context, 5), dp(context, 12), dp(context, 5))
-            setOnClickListener { onClose() }
+            UiFeedback.bindClick(this) { onClose() }
         }
         row.addView(title)
         row.addView(closeBtn)
@@ -254,7 +262,7 @@ object ToolPanels {
                 val dot = View(context).apply {
                     layoutParams = LinearLayout.LayoutParams(swatchSize, swatchSize)
                     background = swatchDrawable(context, color, color == drawing.drawColor)
-                    setOnClickListener {
+                    UiFeedback.bindClick(this, scaleDown = 0.84f) {
                         onColorSelected(color)
                         swatchViews.forEach { (v, c) -> v.background = swatchDrawable(context, c, c == color) }
                         preview.update(color, preview.previewWidth, preview.previewAlpha, drawing.isDashed, false)
@@ -279,7 +287,7 @@ object ToolPanels {
                         rightMargin = dp(context, 8)
                     }
                     background = swatchDrawable(context, color, color == drawing.drawColor)
-                    setOnClickListener {
+                    UiFeedback.bindClick(this, scaleDown = 0.84f) {
                         onColorSelected(color)
                         preview.update(color, preview.previewWidth, preview.previewAlpha, drawing.isDashed, false)
                     }
@@ -335,8 +343,9 @@ object ToolPanels {
             textSize = 12f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(STUDIO_ACCENT)
-            setPadding(0, dp(context, 8), 0, dp(context, 2))
-            setOnClickListener {
+            background = UiFeedback.rippleWrap(context, null, darkSurface = false, cornerRadiusDp = 8f)
+            setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 4))
+            UiFeedback.bindClick(this, scaleDown = 0.96f) {
                 customBox.visibility = if (customBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             }
         }
@@ -379,7 +388,7 @@ object ToolPanels {
                 layoutParams = LinearLayout.LayoutParams(dp(context, 34), dp(context, 30)).apply {
                     rightMargin = dp(context, 6)
                 }
-                setOnClickListener {
+                UiFeedback.bindClick(this, scaleDown = 0.88f) {
                     widthSeek.progress = preset - 1
                     onWidthChanged(preset)
                     refreshPresetButtons(preset)
@@ -483,7 +492,7 @@ object ToolPanels {
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         setMargins(dp(context, 4), dp(context, 4), dp(context, 4), dp(context, 4))
                     }
-                    setOnClickListener {
+                    UiFeedback.bindClick(this, scaleDown = 0.93f) {
                         onToolSelected(tool)
                         onClose()
                     }
@@ -597,7 +606,7 @@ object ToolPanels {
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         setMargins(dp(context, 3), dp(context, 3), dp(context, 3), dp(context, 3))
                     }
-                    setOnClickListener {
+                    UiFeedback.bindClick(this, scaleDown = 0.93f) {
                         onTemplateSelected(tpl)
                         onClose()
                     }
@@ -627,16 +636,17 @@ object ToolPanels {
                     setTypeface(typeface, Typeface.BOLD)
                     gravity = Gravity.CENTER
                     setTextColor(STUDIO_INK)
-                    background = GradientDrawable().apply {
+                    val base = GradientDrawable().apply {
                         cornerRadius = dp(context, 10).toFloat()
                         setColor(Color.WHITE)
                         setStroke(dp(context, 1), STUDIO_BORDER)
                     }
+                    background = UiFeedback.rippleWrap(context, base, darkSurface = false, cornerRadiusDp = 10f)
                     setPadding(dp(context, 6), dp(context, 10), dp(context, 6), dp(context, 10))
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         setMargins(dp(context, 3), dp(context, 3), dp(context, 3), dp(context, 3))
                     }
-                    setOnClickListener { onClose(); action() }
+                    UiFeedback.bindClick(this, scaleDown = 0.94f) { onClose(); action() }
                 })
             }
             actionGrid.addView(row)
@@ -668,7 +678,7 @@ object ToolPanels {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     leftMargin = dp(context, 6)
                 }
-                setOnClickListener {
+                UiFeedback.bindClick(this, scaleDown = 0.92f) {
                     onExportFormatChanged(fmt)
                     onClose()
                 }
